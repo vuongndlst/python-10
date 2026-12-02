@@ -48,9 +48,58 @@
       return line;
     }).join("\n");
   }
-  // Chỉ phần code ngoài chuỗi (để tìm lệnh, không bị nhầm với chữ trong ngoặc kép)
+  // Chỉ phần code ngoài chuỗi (để tìm lệnh, không bị nhầm với chữ trong ngoặc kép).
+  // f-string: giữ nguyên biểu thức trong {…} (vd f"{ten[:3]}" vẫn tính là có ten[:3]); chữ thường trong chuỗi thành dấu cách.
   function codeOnly(code) {
-    return stripComments(code).replace(/("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')/g, m => m[0] + " ".repeat(Math.max(0, m.length - 2)) + m[0]);
+    const s = stripComments(code);
+    const isId = ch => /[A-Za-z0-9_]/.test(ch || "");
+    const blank = ch => (ch === "\n" ? "\n" : " ");
+    // đọc một chuỗi bắt đầu tại i (ký tự nháy), prefix là chữ đứng trước (đã ghi ra)
+    function readStr(i, prefix) {
+      const q3 = s.startsWith(s[i].repeat(3), i) ? s[i].repeat(3) : null;
+      const q = q3 || s[i];
+      const isF = /f/i.test(prefix), raw = /r/i.test(prefix);
+      let out = q, k = i + q.length;
+      while (k < s.length) {
+        if (s.startsWith(q, k)) return [out + q, k + q.length];
+        const ch = s[k];
+        if (!q3 && ch === "\n") return [out, k];              // chuỗi chưa đóng: dừng ở cuối dòng
+        if (ch === "\\" && k + 1 < s.length) { out += "  "; k += 2; continue; }
+        if (isF && (ch === "{" || ch === "}") && s[k + 1] === ch) { out += "  "; k += 2; continue; }
+        if (isF && ch === "{") {
+          out += "{"; k++;
+          let depth = 0;
+          while (k < s.length) {
+            const c = s[k];
+            if (c === "'" || c === '"') {
+              let p = ""; for (let b = out.length - 1; b >= 0 && /[A-Za-z]/.test(out[b]) && p.length < 2; b--) p = out[b] + p;
+              const [o, nk] = readStr(k, p); out += o; k = nk; continue;
+            }
+            if (c === "(" || c === "[" || c === "{") depth++;
+            else if (c === ")" || c === "]" || (c === "}" && depth > 0)) depth--;
+            else if (c === "}") { out += "}"; k++; break; }
+            if (c === "\n" && !q3) break;
+            out += c; k++;
+          }
+          continue;
+        }
+        out += blank(ch); k++;
+        void raw;
+      }
+      return [out, k];
+    }
+    let out = "", i = 0;
+    while (i < s.length) {
+      const ch = s[i];
+      if (ch === '"' || ch === "'") {
+        let p = ""; for (let b = out.length - 1; b >= 0 && /[A-Za-z]/.test(out[b]); b--) p = out[b] + p;
+        const before = out[out.length - 1 - p.length];
+        const prefix = p.length <= 2 && /^[rRbBuUfF]*$/.test(p) && !isId(before) ? p : "";
+        const [o, ni] = readStr(i, prefix); out += o; i = ni; continue;
+      }
+      out += ch; i++;
+    }
+    return out;
   }
   function normalizeOutput(v = "") {
     return String(v).replace(/\r\n/g, "\n").replace(/[ \t]+\n/g, "\n").replace(/[ \t]+$/g, "").replace(/\n+$/g, "").replace(/^\n+/, "");
