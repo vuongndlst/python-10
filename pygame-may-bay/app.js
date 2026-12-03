@@ -53,11 +53,14 @@ function render() {
     g += sec("Tự kiểm tra", checklist(p.id, ["Thư mục có .venv, requirements.txt, main.py.", "Lệnh kiểm tra in ra 2.5.8.", "Góc dưới bên phải VS Code có chữ .venv."]));
     r = `<div class="preview-head"><h2>Thư mục cần có</h2></div><div class="expected">phi_doi_bau_troi/\n├─ .venv/\n├─ main.py\n└─ requirements.txt</div><p class="small">Mở đúng thư mục phi_doi_bau_troi trong VS Code, không mở riêng file main.py.</p>`;
   } else if (p.kind === "buoc") {
+    if (p.video) g += `<section class="section video-main"><h2>▶ Xem video trước${p.video_phut ? ` <span class="video-len">${esc(p.video_phut)}</span>` : ""}</h2>` +
+      `<video controls preload="metadata" src="${p.video}"></video>` +
+      `<p class="small">Thầy vừa gõ vừa giảng từng dòng: dòng đó làm gì, vì sao cần. Xem một đoạn, bấm dừng, gõ theo vào main.py, rồi xem tiếp. Phần chữ bên dưới để đọc lại khi cần.</p></section>`;
     g += sec("Gõ thêm code", p.them.map(t => `<div class="patch"><p class="patch-label">${esc(t.cho)}</p>${codeBlock(t.code, "main.py · phần gõ thêm", true)}</div>`).join("") +
       `<p class="small">Gõ từng dòng, đừng dán. Gõ xong nhấn Ctrl+S.</p>`);
     const q = p.du_doan, a = st.tl[p.id];
     g += sec("Đoán trước khi chạy", `<fieldset class="question"><legend>${esc(q.cau)}</legend>${q.chon.map((c, i) => `<label class="option${GV && i === q.dap_an ? " dap-an" : ""}"><input type="radio" name="dd" value="${i}" ${a === i ? "checked" : ""}><span>${esc(c)}</span></label>`).join("")}<p class="quiz-feedback" id="fb"></p>${GV ? `<p class="quiz-feedback correct">Đáp án: ${esc(q.chon[q.dap_an])}. ${esc(q.giai)}</p>` : ""}</fieldset>`);
-    g += sec("Chạy và so sánh", `<div class="run-instruction">Lưu (Ctrl+S) rồi bấm ▶. So cửa sổ game với ảnh và video bên cạnh.</div>`);
+    g += sec("Chạy và so sánh", `<div class="run-instruction">Lưu (Ctrl+S) rồi bấm ▶. So cửa sổ game với ảnh bên cạnh.</div>`);
     g += sec("Từng dòng làm gì", `<dl class="explanation">${p.giai_thich.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>`);
     g += sec("Thử thêm", `<p>${esc(p.thu)}</p>`);
     g += sec("Lỗi thường gặp", loi(p.loi));
@@ -67,7 +70,7 @@ function render() {
     r = `<div class="preview-head"><h2>Kết quả cần thấy</h2><span class="file-label">480 × 640</span></div>` +
       `<div class="game-frame"><div class="window-bar"><span>● ● ●</span><span>Phi doi bau troi</span></div>` +
       (p.anh ? `<img src="${p.anh}" alt="Cửa sổ game sau bước ${p.n}">` : `<div class="empty-shot">Cửa sổ chớp lên rồi tắt. Chưa có gì để chụp ở bước này.</div>`) + `</div>` +
-      (p.video ? `<video controls preload="metadata" src="${p.video}"></video><p class="small">Video làm chậm từng thao tác. Dừng video, làm theo, rồi xem tiếp.</p>` : `<p class="small">Ảnh chụp từ game chạy thật.</p>`);
+      `<p class="small">Ảnh chụp từ game chạy thật.</p>`;
   } else {
     g += sec("Chọn ít nhất một nâng cấp", `<div class="challenge-options">${p.viec.map((v, i) => `<div class="challenge-choice"><h3>Nâng cấp ${i + 1}</h3><p>${esc(v)}</p></div>`).join("")}</div>`);
     g += sec("Gợi ý", `<div class="hint-box"><p>${esc(p.goi_y)}</p></div>`);
