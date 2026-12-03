@@ -445,3 +445,6 @@ details.guess[open] .g-btn { visibility: hidden; }
 #school-dialog pre {white-space:pre-wrap;overflow-wrap:anywhere;}
 #school-dialog .field input,#school-dialog .field select {margin-top:5px;}
 @media(max-width:560px){.school-controls{width:100%;margin:0;}#school-sync{flex:1;max-width:none;} .topbar .top-actions{gap:5px;} .rail-head{display:block;} .python-media{padding:14px;} }
+
+/* chế độ giáo viên (tên ndv) */
+.gv-dap-an{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;padding:12px 14px;border:1.5px dashed #d9a400;border-radius:11px;background:#fff8e1;color:#4a3800;font-size:14px;line-height:1.6}.gv-dap-an>div{min-width:0;flex:1}.gv-tag{flex:none;background:#d9a400;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;margin-top:2px}.gv-code{margin:8px 0;padding:10px 12px;background:#1e1e2e;color:#e6e6f0;border-radius:8px;overflow-x:auto;font:13px/1.6 Consolas,monospace;white-space:pre}

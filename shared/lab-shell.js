@@ -44,6 +44,24 @@
     return { done: done, started: started };
   }
 
+  // Trang ngoài khung bài (tutorial Pygame...): cfg.extras, không tính vào tiến độ khoá.
+  function them(cfg, esc, base, soNhom) {
+    var ds = cfg.extras || [], nhom = [];
+    ds.forEach(function (x) { if (nhom.indexOf(x.topic) < 0) nhom.push(x.topic); });
+    return nhom.map(function (t, i) {
+      var cac = ds.filter(function (x) { return x.topic === t; });
+      return '<section class="lab-module lab-extra" data-topic="' + esc(t) + '"><header class="lab-module-head">' +
+        '<span class="lab-module-no">' + (soNhom + i + 1) + '</span><div><p class="eyebrow">Chủ đề ' + (soNhom + i + 1) + '</p><h2>' + esc(t) + '</h2></div></header>' +
+        '<div class="grid lab-grid">' + cac.map(function (x) {
+          return '<a class="card lab-card lab-extra-card" data-topic="' + esc(t) + '" data-kind="lesson" data-done="false" data-started="false" href="' + new URL(x.href, base).href + '">' +
+            '<div class="lab-cover lab-cover-empty"><span class="lab-num">' + esc(x.badge || '') + '</span><span class="lab-kind lab-kind-activity">Tutorial</span>' +
+            '<span class="lab-cover-icon">' + esc(x.icon || '◆') + '</span></div>' +
+            '<div class="lab-card-body"><span class="eyebrow">' + esc(x.label || '') + '</span><h2>' + esc(x.title) + '</h2><p>' + esc(x.note || '') + '</p>' +
+            '<div class="card-bottom"><span class="lab-state">Làm trên máy</span><b>Mở tutorial ↗</b></div></div></a>';
+        }).join('') + '</div></section>';
+    }).join('');
+  }
+
   var LabShell = {
     gate: function (o) {
       var cfg = o.cfg, esc = o.esc, sel = o.selected;
@@ -130,7 +148,7 @@
         '<label>Loại bài<select id="course-kind"><option value="">Tất cả</option><option value="activity">Thực hành</option><option value="lesson">Bài học</option></select></label>' +
         '<label>Tiến độ<select id="course-status"><option value="">Tất cả</option><option value="unfinished">Chưa hoàn thành</option><option value="started">Đang học</option><option value="done">Hoàn thành</option></select></label>' +
         '</section></details><p class="hint" id="filter-count" role="status"></p>' +
-        '<div class="lab-journey">' + modules + '</div><p id="no-results" class="hidden">Chưa có bài khớp bộ lọc. Thử từ khóa khác hoặc chọn Tất cả.</p></main>' +
+        '<div class="lab-journey">' + modules + them(cfg, esc, base, nhom.length) + '</div><p id="no-results" class="hidden">Chưa có bài khớp bộ lọc. Thử từ khóa khác hoặc chọn Tất cả.</p></main>' +
         '<footer class="footer">THCS & THPT Đinh Thiện Lý · Học tự do, lưu trên trình duyệt</footer>';
     }
   };

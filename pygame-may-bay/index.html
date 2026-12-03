@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 11 · Tutorial 1 · Phi đội bầu trời</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#lesson-title">Đến nội dung bước</a>
+<header class="topbar">
+  <div class="brand"><img src="assets/logo_lsts.png" alt="" width="40" height="40"><div>Python 10 · Bài 11<small>Tutorial 1 · Phi đội bầu trời</small></div></div>
+  <a class="back-course" href="../">← Khóa học</a>
+  <a class="download" id="goi" download>Tải điểm bắt đầu (khi bị kẹt)</a>
+</header>
+<div class="workspace">
+  <nav class="rail" aria-label="Các bước">
+    <div class="rail-heading"><strong>Phi đội bầu trời</strong><span>Làm lần lượt từ trên xuống</span></div>
+    <div id="steps"></div>
+    <div class="progress-info"><span id="tien-do-chu">0 / 8 bước</span><progress id="tien-do" max="8" value="0"></progress>
+      <p>Tiến độ lưu trên trình duyệt này.</p></div>
+  </nav>
+  <main>
+    <div class="lesson-topline"><span id="nhan"></span><span id="thoi-gian"></span></div>
+    <h1 id="lesson-title" tabindex="-1"></h1>
+    <p class="intro" id="muc-tieu"></p>
+    <div class="lesson-grid">
+      <div id="guide"></div>
+      <aside class="result-panel" id="ket-qua" aria-label="Kết quả cần thấy"></aside>
+    </div>
+    <div class="bottom-nav"><button class="quiet" id="truoc">← Bước trước</button><span id="vi-tri"></span><button class="primary" id="sau">Bước sau →</button></div>
+    <footer><details><summary>Nguồn tham khảo</summary><ul id="nguon"></ul></details>
+      <p>Code mọi bước đã chạy thật bằng Python 3.12 và pygame-ce 2.5.8. Ảnh game chụp từ chương trình chạy thật.</p></footer>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="lesson.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

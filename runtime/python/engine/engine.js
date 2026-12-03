@@ -61,13 +61,36 @@ function load(student) {
 }
 function selfStudy() {return Boolean(window.PORTAL_SELF_STUDY);}
 
+/* ---------- chế độ giáo viên: tên "ndv" (lớp nào cũng được) mở mọi chặng và hiện đáp án ---------- */
+function giaoVien() { try { return String(PYAccount.student().name || "").normalize("NFC").trim().toLowerCase() === "ndv"; } catch { return false; } }
+let DAP_AN = {};
+async function taiDapAn() {
+  try {
+    const u = new URL(`../dap-an/${L.id}.txt`, document.baseURI); u.searchParams.set("v", window.PORTAL_RUNTIME_VERSION || "");
+    const r = await fetch(u); if (!r.ok) return;
+    const raw = atob((await r.text()).trim()), key = new TextEncoder().encode("lsts|ndv|py10");
+    const bytes = Uint8Array.from(raw, (ch, i) => ch.charCodeAt(0) ^ key[i % key.length]);
+    DAP_AN = JSON.parse(new TextDecoder().decode(bytes));
+  } catch (e) { console.warn("Không tải được đáp án giáo viên", e); }
+}
+function dapAnHtml(c) {
+  if (!giaoVien()) return "";
+  let noi = "";
+  if (c.type === "choice") noi = `Đáp án: <b>${esc(c.answer)}</b>${c.why ? ` — ${c.why}` : ""}`;
+  else if (c.type === "sequence") noi = `Thứ tự đúng:<pre class="gv-code">${c.answer.map(x => esc(x)).join("\n")}</pre>`;
+  else if (c.type === "code") noi = DAP_AN[c.id]
+    ? `Đáp án mẫu (đã chạy đạt mọi ca):<pre class="gv-code">${hl(DAP_AN[c.id].replace(/\n$/, ""))}</pre><button class="btn" type="button" data-act="gv-fill">Chép đáp án vào khung code</button>`
+    : `Chưa có đáp án mẫu cho nhiệm vụ này.`;
+  return noi ? `<div class="gv-dap-an"><span class="gv-tag">Giáo viên</span><div>${noi}</div></div>` : "";
+}
+
 /* ---------- tiến độ ---------- */
 function stepDone(step) {
-  if (step.kind === "gate") return Boolean(state.gates[step.id]);
+  if (step.kind === "gate") return Boolean(state.gates[step.id]) || giaoVien();
   if (step.kind === "extra") return true;
   return step.challenges.filter(c => !c.advanced).every(c => state.passed[c.id]);
 }
-function stepUnlocked(i) { return Boolean(state.completedAt) || STEPS.slice(0, i).every(stepDone); }
+function stepUnlocked(i) { return Boolean(state.completedAt) || giaoVien() || STEPS.slice(0, i).every(stepDone); }
 function bossStep() { return STEPS.find(s => s.kind === "boss"); }
 function allRequiredDone() { return REQUIRED.every(id => state.passed[id]) && STEPS.filter(s => s.kind !== "gate").every(stepDone); }
 function isGold() { const b = bossStep(); return allRequiredDone() && b.challenges.filter(c => c.advanced).every(c => state.passed[c.id]); }
@@ -373,7 +396,7 @@ function updateTop() {
   $("#xpPill b").textContent = state.xp;
   $("#xpPill").classList.toggle("combo", state.combo >= 2);
   $("#xpPill").title = state.combo >= 2 ? `Chuỗi đúng ngay lần đầu: ${state.combo}` : "Điểm kinh nghiệm";
-  $("#studentText").textContent = `${state.student.name} · ${state.student.className}`;
+  $("#studentText").textContent = `${state.student.name} · ${state.student.className}${giaoVien() ? " · Chế độ giáo viên" : ""}`;
   $("#soundBtn").innerHTML = ic(soundOn() ? "sound" : "mute");
 }
 
@@ -493,7 +516,7 @@ function renderChallenge(c) {
     const opts = c.options.map(o => (typeof o === "string" ? { text: o } : o));
     body = `${c.code ? window.KIT.demo(c.code, "main.py", c.input ? `nhập: ${esc(c.input.replace(/\n/g, " ⏎ "))}` : "") : ""}
       ${c.bet && !passed && !state.attempts[c.id] ? starRow(c) : ""}
-      <div class="choices ${c.mono ? "mono" : ""}">${opts.map((o, i) => `<label class="choice"><input type="radio" name="${c.id}" value="${i}" /><span class="ch-key">${"ABCDEF"[i]}</span><span class="ch-text">${esc(o.text)}</span></label>`).join("")}</div>`;
+      <div class="choices ${c.mono ? "mono" : ""}">${opts.map((o, i) => `<label class="choice${giaoVien() && o.text === c.answer ? " right" : ""}"><input type="radio" name="${c.id}" value="${i}" /><span class="ch-key">${"ABCDEF"[i]}</span><span class="ch-text">${esc(o.text)}</span></label>`).join("")}</div>`;
     actions = `<button class="btn primary" data-act="choice" type="button">Kiểm tra</button>`;
   }
   if (c.type === "sequence") {
@@ -532,7 +555,7 @@ function renderChallenge(c) {
   <article class="task ${passed ? "passed" : ""} ${c.advanced ? "advanced" : ""} ${c.bonus ? "bonus" : ""}" data-card="${c.id}">
     <header class="task-head"><div class="task-meta"><span class="task-tag">${esc(tag)}</span><span class="task-xp">${c.bonus ? "+XP" : c.advanced ? "Nâng cao" : c.extra ? `Luyện thêm${c.level ? " · " + "★".repeat(c.level) : ""}` : "+10 XP"}</span></div>
       <h3>${passed ? ic("check", "ok") : ""}${esc(c.title)}</h3><p class="task-prompt">${c.prompt}</p></header>
-    <div class="task-body">${body}
+    <div class="task-body">${body}${dapAnHtml(c)}
       <div class="actions">${actions}${hints.length && !passed ? `<button class="btn ghost hint-btn" type="button" data-act="hint">${ic("hint")} Gợi ý</button>` : ""}</div>
       <div class="result hidden" data-result role="status"></div><div class="hints" data-hints></div>
     </div>
@@ -607,6 +630,12 @@ function bindChallenge(c) {
   }
 
   if (c.type === "code") bindEditor(c, card);
+  $('[data-act="gv-fill"]', card)?.addEventListener("click", () => {
+    const ta = $(".ed-ta", card); if (!ta || !DAP_AN[c.id]) return;
+    ta.value = DAP_AN[c.id]; ta.dispatchEvent(new Event("input"));
+    const t = c.tests?.[0]; const box = $(".stdin-box", card);
+    if (box && t?.input != null) { box.value = t.input; box.dispatchEvent(new Event("input")); }
+  });
 }
 
 /* ---------- khung soạn code kiểu VS Code ---------- */
@@ -906,11 +935,12 @@ function boot() {
   guardCopy();
   renderAll(true);
   PYAccount.controls();
+  if (giaoVien()) taiDapAn().then(() => { if (state) renderAll(); });
 }
 
 window.PY_ENGINE={
  remoteState(){if(!PyCloud.allowed())return;load(PYAccount.student());renderAll(true)},
- profileChanged(){if(!state||!PyCloud.allowed())return;state.student=PYAccount.student();updateTop()},
+ profileChanged(){if(!state||!PyCloud.allowed())return;state.student=PYAccount.student();updateTop();if(giaoVien())taiDapAn().then(()=>{if(state)renderAll()});else renderAll()},
  dispose(){PyRun.stop();state=null;}
 };
 if(PyCloud.allowed())boot();
