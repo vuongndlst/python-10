@@ -536,7 +536,12 @@ function renderChallenge(c) {
       ? `<table class="test-table"><thead><tr><th>Ca</th><th>Nhập</th><th>Terminal cần đạt</th></tr></thead><tbody>
           ${tests.map((t, i) => `<tr><td>${i + 1}</td><td><pre>${esc(t.input || "(không)")}</pre></td><td><pre>${esc(t.expected)}</pre></td></tr>`).join("")}</tbody></table>`
       : `<pre class="expected">${esc(tests[0].expected)}</pre>`;
-    body = `<div class="brief"><div class="req"><div class="mini-label">Yêu cầu</div><ul>${(c.requirements || []).map(r => `<li>${r}</li>`).join("")}</ul></div>
+    // Ví dụ mẫu: một bài tương tự đã giải sẵn, đặt trước yêu cầu (c.viDu = {de, code, nhap, man, y[]})
+    const vd = c.viDu;
+    const viDuHtml = vd ? `<details class="vd-mau"${passed ? "" : " open"}><summary>Ví dụ mẫu · bài tương tự</summary>
+        <p class="vd-de">${vd.de}</p><div class="pair-view">${window.KIT.demo(vd.code, "vi_du.py")}${window.KIT.terminal(vd.man, vd.nhap || "")}</div>
+        ${vd.y && vd.y.length ? `<ul class="vd-y">${vd.y.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}</details>` : "";
+    body = `${viDuHtml}<div class="brief"><div class="req"><div class="mini-label">Yêu cầu</div><ul>${(c.requirements || []).map(r => `<li>${r}</li>`).join("")}</ul></div>
         <div class="target"><div class="mini-label">${tests.length > 1 ? "Các ca kiểm thử" : "Terminal cần đạt"}${tests.length === 1 && tests[0].input ? ` · nhập <code>${esc(tests[0].input.replace(/\n/g, " ⏎ "))}</code>` : ""}</div>${target}</div></div>
       ${c.bugs ? `<div class="bugs">${c.bugs.map((b, i) => `<span class="bug" data-bug="${i}">${ic("bug")}<small>${esc(b.label)}</small></span>`).join("")}</div>` : ""}
       <div class="ide">

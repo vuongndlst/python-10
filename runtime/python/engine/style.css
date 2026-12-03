@@ -448,3 +448,11 @@ details.guess[open] .g-btn { visibility: hidden; }
 
 /* chế độ giáo viên (tên ndv) */
 .gv-dap-an{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;padding:12px 14px;border:1.5px dashed #d9a400;border-radius:11px;background:#fff8e1;color:#4a3800;font-size:14px;line-height:1.6}.gv-dap-an>div{min-width:0;flex:1}.gv-tag{flex:none;background:#d9a400;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;margin-top:2px}.gv-code{margin:8px 0;padding:10px 12px;background:#1e1e2e;color:#e6e6f0;border-radius:8px;overflow-x:auto;font:13px/1.6 Consolas,monospace;white-space:pre}
+
+/* ví dụ mẫu trước nhiệm vụ code */
+.vd-mau{margin:4px 0 14px;border:1.5px solid #cfe0f1;border-radius:12px;background:#f5f9fd;padding:4px 14px 12px}
+.vd-mau>summary{cursor:pointer;font-weight:700;color:#1d5f99;padding:8px 0;font-size:14px}
+.vd-mau .vd-de{margin:2px 0 10px;font-size:14px;line-height:1.6}
+.vd-mau .pair-view{margin:0}
+.vd-mau .vd-y{margin:10px 0 0;padding-left:20px;font-size:14px;line-height:1.6}
+.vd-mau .vd-y li{margin:3px 0}
